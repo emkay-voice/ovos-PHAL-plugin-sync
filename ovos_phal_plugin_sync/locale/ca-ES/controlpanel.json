@@ -27,7 +27,7 @@
  "sync.add.title": "Afegeix un altre dispositiu",
  "sync.add.intro": "Mostra el codi i escaneja'l a l'altre dispositiu, o baixa'l com a fitxer. El codi és la clau de tot el que compartiu: mostra'l només als teus dispositius.",
  "sync.add.button": "Mostra el codi",
- "sync.add.note": "Escaneja'l a l'altre dispositiu, o escriu-lo allà a «Uneix-te».",
+ "sync.add.note": "Escaneja'l amb la càmera de l'altre dispositiu, o copia'l i enganxa'l allà a «Uneix-te».",
  "sync.add.file": "Baixa el codi",
  "sync.join.title": "Uneix-te",
  "sync.join.code": "Codi",

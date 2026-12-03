@@ -27,7 +27,7 @@
  "sync.add.title": "Add another device",
  "sync.add.intro": "Show the code and scan it on the other device, or download it as a file. The code is the key to everything you share: show it only to your own devices.",
  "sync.add.button": "Show the code",
- "sync.add.note": "Scan it on the other device, or type it in there under \"Join\".",
+ "sync.add.note": "Scan it with the other device's camera, or copy it and paste it there under \"Join\".",
  "sync.add.file": "Download the code",
  "sync.join.title": "Join",
  "sync.join.code": "Code",

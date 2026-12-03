@@ -27,7 +27,7 @@
  "sync.add.title": "Ajouter un autre appareil",
  "sync.add.intro": "Affiche le code et scanne-le sur l'autre appareil, ou télécharge-le comme fichier. Le code est la clé de tout ce que vous partagez : ne le montre qu'à tes propres appareils.",
  "sync.add.button": "Afficher le code",
- "sync.add.note": "Scanne-le sur l'autre appareil, ou saisis-le là-bas sous « Rejoindre ».",
+ "sync.add.note": "Scanne-le avec l'appareil photo de l'autre appareil, ou copie-le et colle-le là-bas sous « Rejoindre ».",
  "sync.add.file": "Télécharger le code",
  "sync.join.title": "Rejoindre",
  "sync.join.code": "Code",

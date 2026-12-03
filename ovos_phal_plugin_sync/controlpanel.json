@@ -120,7 +120,8 @@
     "send": "ovos.sync.pair"
    },
    "field": "code",
-   "note": "sync.add.note"
+   "note": "sync.add.note",
+   "link": true
   },
   {
    "type": "actions",

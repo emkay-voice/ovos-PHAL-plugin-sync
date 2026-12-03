@@ -27,7 +27,7 @@
  "sync.add.title": "Nog een apparaat toevoegen",
  "sync.add.intro": "Toon de code en scan hem op het andere apparaat, of download hem als bestand. De code is de sleutel tot alles wat jullie delen: laat hem alleen aan je eigen apparaten zien.",
  "sync.add.button": "Toon de code",
- "sync.add.note": "Scan hem op het andere apparaat, of typ hem daar in onder 'Aansluiten'.",
+ "sync.add.note": "Scan hem met de camera van het andere apparaat, of kopieer hem en plak hem daar onder 'Aansluiten'.",
  "sync.add.file": "Code downloaden",
  "sync.join.title": "Aansluiten",
  "sync.join.code": "Code",

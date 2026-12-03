@@ -27,7 +27,7 @@
  "sync.add.title": "Añadir otro dispositivo",
  "sync.add.intro": "Muestra el código y escanéalo en el otro dispositivo, o descárgalo como archivo. El código es la llave de todo lo que compartís: muéstralo solo a tus propios dispositivos.",
  "sync.add.button": "Mostrar el código",
- "sync.add.note": "Escanéalo en el otro dispositivo o escríbelo allí en «Unirse».",
+ "sync.add.note": "Escanéalo con la cámara del otro dispositivo, o cópialo y pégalo allí en «Unirse».",
  "sync.add.file": "Descargar el código",
  "sync.join.title": "Unirse",
  "sync.join.code": "Código",

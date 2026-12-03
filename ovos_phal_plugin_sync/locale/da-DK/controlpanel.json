@@ -27,7 +27,7 @@
  "sync.add.title": "Tilføj en enhed mere",
  "sync.add.intro": "Vis koden og scan den på den anden enhed, eller hent den som en fil. Koden er nøglen til alt, hvad I deler: vis den kun til dine egne enheder.",
  "sync.add.button": "Vis koden",
- "sync.add.note": "Scan den på den anden enhed, eller skriv den ind der under \"Deltag\".",
+ "sync.add.note": "Scan den med den anden enheds kamera, eller kopiér den og indsæt den der under \"Deltag\".",
  "sync.add.file": "Hent koden",
  "sync.join.title": "Deltag",
  "sync.join.code": "Kode",

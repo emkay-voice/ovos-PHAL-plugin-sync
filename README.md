@@ -128,7 +128,7 @@ shared. The page writes it.
 | `config_keys` | language, location, units, formats | which mycroft.conf keys travel |
 | `local_settings` | `[]` | `skill_id:key` or `*:key`: settings kept to this device |
 | `keep_days` | `400` | events older than this are let go |
-| `join_url` | `""` | makes the join code a link: Emkay sets `https://my.emkay.ai/#join=`, so scanning the QR code with a phone opens My Emkay already logged in. The code is after `#`, so it never leaves the browser that opens it |
+| `join_url` | `""` | makes the join code a link: Emkay sets `https://app.emkay.ai/#join=`, so scanning the QR code with a phone's camera opens its Emkay, which joins; copied, the link can still be pasted under Join, and my.emkay.ai logs in with it. The code is after `#`, so it never leaves the browser that opens it |
 
 The group's secret and the storage's token or password are kept in the
 plugin's own state file (`~/.local/state/ovos-sync/state.json`, readable only
