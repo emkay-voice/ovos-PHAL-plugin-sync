@@ -458,11 +458,14 @@ class SyncPlugin(PHALPlugin):
             self.sync()
 
     def handle_now(self, message):
-        if self._auto:
-            threading.Thread(target=self.sync, daemon=True).start()
-        else:
+        """Sync now, and answer when it is done (the voice says how it went)."""
+        def now():
             self.sync()
-        self._answer(message, self.status())
+            self._answer(message, self.status())
+        if self._auto:
+            threading.Thread(target=now, daemon=True).start()
+        else:
+            now()
 
     def handle_reload(self, message):
         self.config = dict(DEFAULTS, **(message.data.get("config") or {}))
