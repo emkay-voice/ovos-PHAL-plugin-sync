@@ -65,3 +65,8 @@ def test_the_panel_reads_it():
     page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
     assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "actions", "form", "text", "text", "form",
                                                    "text", "list", "form"]
+
+
+def test_a_device_that_never_wrote_is_not_from_1970(make):
+    d = make("d")
+    assert ask(d, "ovos.sync.status")["devices"][0]["seen"] > 1_700_000_000

@@ -501,6 +501,10 @@ class SyncPlugin(PHALPlugin):
             except BackendError:
                 storage = self.state["storage"].get("type", "")
         devices = [dict(d, me=d["device"] == self.me) for d in self.view["devices"]]
+        for d in devices:
+            if d["me"] and not d["seen"]:
+                # this device has not written yet: it is in step with itself
+                d["seen"] = self.last_sync or time.time()
         devices.sort(key=lambda d: (not d["me"], d["name"].lower()))
         return {"joined": self.joined, "alone": not self.joined, "state": state, "name": self.state["name"],
                 "device": self.me, "storage": storage, "last": self.last_sync, "problem": self.problem,
