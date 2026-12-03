@@ -105,45 +105,62 @@ def test_language_and_location_follow_you(make, storage):
     assert seen["lang"] == "da-DK" and "listener" not in seen       # only the person's keys travel
 
 
-def test_skills_from_before_the_group_are_not_pushed(make, storage):
+def test_skills_are_never_copied_by_themselves(make, storage):
     house = make("house", skills={"ovos-skill-home": "0.1.0"})   # a skill only the house has
     ask(house, "ovos.sync.setup", name="House", **storage)
-    living = make("living")
-    ask(living, "ovos.sync.join", code=ask(house, "ovos.sync.pair")["code"])
+    tablet = make("tablet")
+    ask(tablet, "ovos.sync.join", code=ask(house, "ovos.sync.pair")["code"])
+    house.skills["ovos-skill-exercise-coach"] = "0.1.0"           # installed on the house now
     house.sync()
-    living.sync()
-    assert not living.bus.all("ovos.pip.install")
+    tablet.sync()
+    assert not tablet.bus.all("ovos.pip.install")                 # an old tablet gets nothing by itself
+    library = ask(tablet, "ovos.sync.status")["library"]
+    assert library == [{"skill": "ovos-skill-exercise-coach", "here": False}]   # but it is in the library
+    seen = {d["name"]: d for d in ask(tablet, "ovos.sync.status")["devices"]}
+    assert set(seen["House"]["here"]) == {"ovos-skill-home", "ovos-skill-exercise-coach"}
 
 
-def test_installing_and_removing_from_now_on_is_shared(make, storage):
+def test_install_from_the_library_here(make, storage):
     bedroom, living, work = group(make, storage)
-    for d in (bedroom, living, work):
-        d.sync()
-    bedroom.skills["ovos-skill-exercise-coach"] = "0.1.0"   # installed on the bedroom one now
+    work.skills["ovos-skill-jamband"] = "0.2.0"
+    work.sync()
     bedroom.sync()
-    living.sync()
-    assert living.bus.last("ovos.pip.install").data == {"packages": ["ovos-skill-exercise-coach"]}
-    living.sync()
-    assert len(living.bus.all("ovos.pip.install")) == 1     # asked once
-    living.skills["ovos-skill-exercise-coach"] = "0.1.0"    # the install went through
-    living.sync()
-    assert "ovos-skill-exercise-coach" not in living.journal.data["skills"]   # no echo
-    del bedroom.skills["ovos-skill-exercise-coach"]          # removed again
-    bedroom.sync()
-    living.sync()
-    assert living.bus.last("ovos.pip.uninstall").data == {"packages": ["ovos-skill-exercise-coach"]}
-
-
-def test_a_device_can_say_not_here(make, storage):
-    bedroom = make("bedroom")
-    ask(bedroom, "ovos.sync.setup", name="Bedroom", **storage)
-    work = make("work", {"not_here": ["ovos-skill-jamband"]})
-    ask(work, "ovos.sync.join", code=ask(bedroom, "ovos.sync.pair")["code"])
-    bedroom.sync()
-    bedroom.skills["ovos-skill-jamband"] = "0.2.0"
+    ask(bedroom, "ovos.sync.install", skill="ovos-skill-jamband")
+    assert bedroom.bus.last("ovos.pip.install").data == {"packages": ["ovos-skill-jamband"]}
+    assert ask(bedroom, "ovos.sync.install", skill="something-else")["error"] == "sync.err.notInLibrary"
+    ask(bedroom, "ovos.sync.forget", skill="ovos-skill-jamband")
     bedroom.sync()
     work.sync()
-    assert not work.bus.all("ovos.pip.install")
+    assert ask(work, "ovos.sync.status")["library"] == []
+    assert "ovos-skill-jamband" in work.skills                     # forgotten, not removed
+
+
+def test_orders_are_carried_out_once_by_the_device_they_are_for(make, storage):
+    bedroom, living, work = group(make, storage)
+    order = work.journal.add_order(bedroom.me, "install", "ovos-skill-exercise-coach")
+    work.journal.add_order(bedroom.me, "uninstall", "ovos-skill-not-there")
+    work.sync()
+    living.sync()
+    assert not living.bus.all("ovos.pip.install")                 # not for the living room
+    bedroom.sync()
+    bedroom.sync()
+    assert [m.data for m in bedroom.bus.all("ovos.pip.install")] == [{"packages": ["ovos-skill-exercise-coach"]}]
+    assert not bedroom.bus.all("ovos.pip.uninstall")              # nothing to uninstall
+    assert order["id"] in bedroom.journal.data["applied"]
+    bedroom.skills["ovos-skill-exercise-coach"] = "0.1.0"         # the install went through
+    work.journal.add_order(bedroom.me, "uninstall", "ovos-skill-exercise-coach")
+    work.sync()
+    bedroom.sync()
+    assert bedroom.bus.last("ovos.pip.uninstall").data == {"packages": ["ovos-skill-exercise-coach"]}
+
+
+def test_old_orders_are_not_carried_out(make, storage):
+    bedroom, living, work = group(make, storage)
+    order = work.journal.add_order(bedroom.me, "install", "ovos-skill-exercise-coach")
+    order["t"] -= 30 * 86400
+    work.sync()
+    bedroom.sync()
+    assert not bedroom.bus.all("ovos.pip.install") and order["id"] in bedroom.journal.data["applied"]
 
 
 def test_values_newest_wins(make, storage):

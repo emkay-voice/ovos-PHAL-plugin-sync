@@ -60,11 +60,22 @@ differs from what the group already says, so nothing bounces back and forth.
 The same holds for skills: when another device installed one and it is
 installed here, this device does not announce it again.
 
-### Skills installed from now on
+### Skills: a library and orders, not copies
 
-Installed skills are never pushed when a device starts or joins a group –
-only installing and removing *after* that. An Emkay and Emkay Home come with
-different skills, and joining must not turn one into the other.
+The devices are synced, not connected, and they differ: an old tablet in
+the bedroom cannot run what the work PC can. So no skill is ever installed
+anywhere by itself. Instead:
+
+- the person has a **library** (newest change wins per skill): every skill
+  installed on one of the devices after it joined, and what is added from
+  my.emkay.ai;
+- an **order** says "install / uninstall this skill on that device". Any
+  member can write one (my.emkay.ai does); the device it is for carries it
+  out once, through OVOS' own `ovos.pip.install`, and lists it as `applied`.
+  Orders older than 14 days are let go, so a device that was away for a month
+  does not start installing old wishes;
+- every device describes what is installed on it (`here`) and its skills'
+  settings forms (`meta`, from settingsmeta), so my.emkay.ai can show them.
 
 ## Sealing
 
@@ -92,6 +103,8 @@ Another package can bring one: an entry point in the group
 
 ## Open
 
+- **my.emkay.ai** ([emkay-voice/my](https://github.com/emkay-voice/my)) is a
+  member of kind "page": devices, their skills, the library, orders.
 - **Emkay**: ship it in Emkay's build; a "My Emkay" entry in Emkay's menu;
   scanning the join code with the camera (Emkay already reads QR cards).
 - **Emkay Home as the meeting place**: Emkay Home could serve WebDAV under

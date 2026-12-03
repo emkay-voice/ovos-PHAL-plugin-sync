@@ -12,7 +12,7 @@ PKG = Path(__file__).resolve().parents[1] / "ovos_phal_plugin_sync"
 TEXT = (PKG / "controlpanel.json").read_text(encoding="utf-8")
 PAGE = json.loads(TEXT)
 MESSAGES = {"ovos.sync.status", "ovos.sync.now", "ovos.sync.leave", "ovos.sync.rename", "ovos.sync.pair",
-            "ovos.sync.code", "ovos.sync.form", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload"}
+            "ovos.sync.code", "ovos.sync.form", "ovos.sync.install", "ovos.sync.forget", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload"}
 
 
 def test_own_messages_and_an_icon():
@@ -40,8 +40,10 @@ def test_the_answers_have_what_the_page_shows(make, storage):
     d = make("d")
     ask(d, "ovos.sync.event", ns="x", kind="y", data={})
     ask(d, "ovos.sync.setup", name="D", **storage)
+    d.skills["ovos-skill-jamband"] = "0.2.0"
+    d.sync()
     status = ask(d, "ovos.sync.status")
-    rows = {**status["devices"][0], **status["spaces"][0]}
+    rows = {**status["devices"][0], **status["spaces"][0], **status["library"][0]}
     texts = TEXT + (PKG / "locale/en-US/controlpanel.json").read_text()
     for field in re.findall(r"\{(\w+)[@}:]", texts) + re.findall(r'"(?:when|items|key|by)": "!?(\w+)"', TEXT):
         assert field in status or field in rows, field
@@ -61,5 +63,5 @@ def test_the_form_never_shows_a_token(make, tmp_path):
 def test_the_panel_reads_it():
     described = pytest.importorskip("ovos_webui.described")
     page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
-    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "qr", "actions", "form", "form",
+    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "actions", "form", "form",
                                                    "text", "list", "form"]

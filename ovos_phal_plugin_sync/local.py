@@ -96,9 +96,36 @@ class Config:
         update_mycroft_config(_nest(key, value), path=self.path, bus=self.bus)
 
 
-def installed_skills() -> dict:
-    """{pip name: version} of the installed skills."""
-    out = {}
+def pip_name(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name or "").lower()
+
+
+def _settingsmeta(module: str):
+    """A skill's settingsmeta.json (or .yaml) beside its code, without importing it."""
+    from importlib.util import find_spec
+    try:
+        spec = find_spec(module.split(".")[0])
+        folder = Path(spec.origin).parent if spec and spec.origin else None
+    except (ImportError, ValueError):
+        return None
+    for name in ("settingsmeta.json", "settingsmeta.yaml", "settingsmeta.yml"):
+        f = folder / name if folder else None
+        if f is None or not f.is_file():
+            continue
+        try:
+            if name.endswith(".json"):
+                return json.loads(f.read_text(encoding="utf-8"))
+            import yaml
+            return yaml.safe_load(f.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+    return None
+
+
+def installed_skills() -> tuple:
+    """What is installed: ({pip name: {"v": version, "id": skill id}},
+    {skill id: settingsmeta}) - read from the packages, nothing imported."""
+    here, meta = {}, {}
     for group in SKILL_GROUPS:
         try:
             eps = metadata.entry_points(group=group)
@@ -106,6 +133,11 @@ def installed_skills() -> dict:
             continue
         for ep in eps:
             dist = getattr(ep, "dist", None)
-            if dist is not None and PIP_NAME.match(dist.metadata["Name"] or ""):
-                out[dist.metadata["Name"].lower().replace("_", "-")] = dist.version
-    return out
+            name = pip_name(dist.metadata["Name"]) if dist is not None else ""
+            if not PIP_NAME.match(name) or name in here:
+                continue
+            here[name] = {"v": dist.version, "id": ep.name}
+            form = _settingsmeta(ep.value.split(":")[0])
+            if isinstance(form, dict):
+                meta[ep.name] = form
+    return here, meta

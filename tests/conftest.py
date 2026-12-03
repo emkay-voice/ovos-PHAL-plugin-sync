@@ -48,7 +48,8 @@ def make(tmp_path):
                        settings_dir=home / "skills", user_config=str(home / "mycroft.conf"), auto=False)
         d.home = home
         d.skills = dict(skills or {})
-        d._installed = lambda: dict(d.skills)
+        d._installed = lambda: ({n: {"v": v, "id": f"{n}.test"} for n, v in d.skills.items()},
+                                {f"{n}.test": {"skillMetadata": {}} for n in d.skills})
         made.append(d)
         return d
 

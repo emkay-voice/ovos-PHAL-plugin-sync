@@ -2,9 +2,13 @@
 
 The assistant on the work PC, the one in the living room and the one in the
 bedroom share what is yours - the skills' settings, your language and
-location, the skills you install, and what skills want remembered across
-devices (three workouts in the bedroom this morning, so the one at work is
-number four) - with no server of anybody's in between: the devices meet in a
+location, and what skills want remembered across devices (three workouts in
+the bedroom this morning, so the one at work is number four) - with no
+server of anybody's in between. They are synced, not connected: each may be
+a different kind of device (an old tablet, a strong PC), so skills are not
+copied between them; the person's **library** of skills is shared, and a
+skill goes on a device when it is ordered to (from my.emkay.ai, or "install
+here" on the device's own page). The devices meet in a
 storage **you** pick (a folder, WebDAV/Nextcloud, a private GitHub
 repository), every device writing only its own file, sealed with a secret
 only your devices know. Each device works on its own and catches up when it
@@ -32,6 +36,8 @@ For the control panel and setting it up:
     ovos.sync.now      {} -> sync now
     ovos.sync.rename   {"device", "name"}
     ovos.sync.leave    {} -> forget the group on this device
+    ovos.sync.install  {"skill"} -> install a skill of the library here
+    ovos.sync.forget   {"skill"} -> take a skill out of the library
 
 Configuration, in mycroft.conf under PHAL.ovos-PHAL-plugin-sync (this
 device's own, never shared):
@@ -39,9 +45,8 @@ device's own, never shared):
     interval          60 seconds between looks at the storage
     share_settings    true: the skills' settings
     share_config      true: the keys in config_keys
-    share_skills      true: installing and removing skills
+    follow_orders     true: install and uninstall skills when told to from my.emkay.ai
     config_keys       lang, location, units, time and date formats
-    not_here          skills (pip names) this device does not follow
     local_settings    "skill_id:key" or "*:key" lines kept to this device
     keep_days         400: events older than this are let go
 """
@@ -64,8 +69,11 @@ NAME_MAX = 40
 CODE_PREFIX = "OVOS-SYNC-1:"
 #: after a change on this device, wait this long for more before writing (s)
 SETTLE = 3.0
-DEFAULTS = {"interval": 60, "share_settings": True, "share_config": True, "share_skills": True,
-            "config_keys": list(local.CONFIG_KEYS), "not_here": [], "local_settings": [], "keep_days": 400}
+DEFAULTS = {"interval": 60, "share_settings": True, "share_config": True, "follow_orders": True,
+            "config_keys": list(local.CONFIG_KEYS), "local_settings": [], "keep_days": 400}
+#: orders older than this are not carried out any more (a device that was
+#: away for a month should not start installing what was asked back then)
+ORDER_DAYS = 14
 
 
 def default_name() -> str:
@@ -110,7 +118,6 @@ class SyncPlugin(PHALPlugin):
         # the others' files as last read (file name -> {"tag", "data"}), so
         # what they said still counts while the storage cannot be reached
         self.others = (self._load("others.json") or {}) if self.joined else {}
-        self._asked = set()                    # skills asked for since start
         self._remerge()
         if config is None:
             from ovos_config import Configuration
@@ -123,7 +130,8 @@ class SyncPlugin(PHALPlugin):
                          ("ovos.sync.rename", self.handle_rename), ("ovos.sync.leave", self.handle_leave),
                          ("ovos.sync.reload", self.handle_reload), ("ovos.sync.form", self.handle_form),
                          ("ovos.sync.event", self.handle_event), ("ovos.sync.events", self.handle_events),
-                         ("ovos.sync.set", self.handle_set), ("ovos.sync.get", self.handle_get)]
+                         ("ovos.sync.set", self.handle_set), ("ovos.sync.get", self.handle_get),
+                         ("ovos.sync.install", self.handle_install), ("ovos.sync.forget", self.handle_forget)]
         for topic, handler in self.handlers:
             self.bus.on(topic, handler)
 
@@ -205,9 +213,9 @@ class SyncPlugin(PHALPlugin):
         """What the group says now, or None."""
         entries = self.view[section].get(group, {}) if section in ("values", "settings") else self.view[section]
         entry = entries.get(key)
-        return entry if entry is None else entry.get("want" if section == "skills" else "v")
+        return entry if entry is None else entry.get("want" if section == "library" else "v")
 
-    def scan(self, record=True, record_skills=True):
+    def scan(self, record=True):
         """Note what changed here since the last look, as this device's own
         changes. A change that only repeats what the group already says (a
         setting another device made, written here) is not noted again."""
@@ -228,19 +236,15 @@ class SyncPlugin(PHALPlugin):
                 snap["config"][key] = value
                 if record and self._current("config", "", key) != value:
                     self.journal.set_flat("config", key, {"v": value})
-        if self.config.get("share_skills"):
-            now = self._installed()
-            before = snap["skills"]
-            for name in set(now) | set(before):
-                here = name in now
-                if (name in before) == here:
-                    continue
-                if record and record_skills and self._current("skills", "", name) != here:
-                    self.journal.set_flat("skills", name, {"want": here})
-                if here:
-                    before[name] = now[name]
-                else:
-                    before.pop(name, None)
+        # what is installed here, for my.emkay.ai; a skill installed here
+        # after the device joined goes in the person's library too, so it
+        # can be put on the other devices (it is never put there by itself)
+        here, meta = self._installed()
+        self.journal.describe(here, meta)
+        for name in set(here) - set(snap["skills"]):
+            if record and self._current("library", "", name) is not True:
+                self.journal.set_flat("library", name, {"want": True})
+        snap["skills"] = {name: info.get("v") for name, info in here.items()}
         self._save("state.json", self.state)
 
     # -- the others' changes -------------------------------------------------
@@ -272,19 +276,28 @@ class SyncPlugin(PHALPlugin):
                     self._config().write(key, entry["v"])
                     snap["config"][key] = entry["v"]
                     changed["config"].append(key)
-        if self.config.get("share_skills"):
-            installed = self._installed()
-            for name, entry in self.view["skills"].items():
-                if (self.view["winners"][("skills", "", name)] == self.me or name in self.config["not_here"]
-                        or not local.PIP_NAME.match(name) or (name, entry["want"]) in self._asked):
-                    continue
-                if entry["want"] and name not in installed:
-                    self._asked.add((name, True))
-                    self.bus.emit(Message("ovos.pip.install", {"packages": [name]}))
-                elif not entry["want"] and name in installed:
-                    self._asked.add((name, False))
-                    self.bus.emit(Message("ovos.pip.uninstall", {"packages": [name]}))
+        if self.config.get("follow_orders"):
+            self.carry_out_orders()
         return changed
+
+    def carry_out_orders(self):
+        """Install or uninstall what this device was told to, once each.
+        The order counts as carried out when it was sent on to OVOS' own
+        installer (ovos.pip.install); whether it worked shows in what the
+        device then has installed."""
+        here = self.journal.data["here"]
+        too_old = time.time() - ORDER_DAYS * 86400
+        for order in self.view["orders"]:
+            if order.get("to") != self.me or order["id"] in self.view["applied"]:
+                continue
+            skill = order.get("skill", "")
+            if order.get("t", 0) >= too_old and local.PIP_NAME.match(skill):
+                if order.get("do") == "install" and skill not in here:
+                    self.bus.emit(Message("ovos.pip.install", {"packages": [skill]}))
+                elif order.get("do") == "uninstall" and skill in here:
+                    self.bus.emit(Message("ovos.pip.uninstall", {"packages": [skill]}))
+            self.journal.applied(order["id"])
+            self.view["applied"].add(order["id"])
 
     def sync(self):
         """Look at the storage once: read what is new from the others, take
@@ -351,15 +364,16 @@ class SyncPlugin(PHALPlugin):
         make_backend(storage, crypto.group_id(secret)).list()
         with self.lock:
             name = (name or "").strip()[:NAME_MAX] or self.state.get("name") or default_name()
+            installed = {n: info.get("v") for n, info in self._installed()[0].items()}
             self.state.update(secret=secret, storage=storage, name=name,
-                              snap={"settings": {}, "config": {}, "skills": {}})
+                              snap={"settings": {}, "config": {}, "skills": installed})
             self.journal.data["name"] = name
             self.journal.dirty = True
             self.others = {}
             # the one who starts the group brings its settings; one who joins
-            # takes the group's. Installed skills are never pushed at others:
-            # only installing and removing from now on is shared.
-            self.scan(record=own_settings, record_skills=False)
+            # takes the group's. What is installed is only described, never
+            # put in the library: only what is installed from now on is.
+            self.scan(record=own_settings)
             self._save("journal.json", self.journal.data)
             self._remerge()
 
@@ -461,7 +475,31 @@ class SyncPlugin(PHALPlugin):
         return {"joined": self.joined, "alone": not self.joined, "state": state, "name": self.state["name"],
                 "device": self.me, "storage": storage, "last": self.last_sync, "problem": self.problem,
                 "detail": self.problem_detail, "devices": devices, "others": len(devices) - 1,
-                "spaces": journal.namespaces(self.view)}
+                "spaces": journal.namespaces(self.view), "library": self.library()}
+
+    def library(self) -> list:
+        """The person's skills, and whether each is on this device."""
+        here = self.journal.data["here"]
+        return sorted(({"skill": name, "here": name in here} for name, entry in self.view["library"].items()
+                       if entry.get("want")), key=lambda r: (r["here"], r["skill"]))
+
+    def handle_install(self, message):
+        """Install a skill of the person's library on this device."""
+        skill = message.data.get("skill", "")
+        if skill not in self.view["library"] or not local.PIP_NAME.match(skill):
+            return self._answer(message, {"error": "sync.err.notInLibrary"})
+        self.bus.emit(Message("ovos.pip.install", {"packages": [skill]}))
+        self._answer(message, {})
+
+    def handle_forget(self, message):
+        """Take a skill out of the library (it stays where it is installed)."""
+        skill = message.data.get("skill", "")
+        with self.lock:
+            self.journal.set_flat("library", skill, {"want": False})
+            self._save("journal.json", self.journal.data)
+            self._remerge()
+        self.soon()
+        self._answer(message, {})
 
     def handle_status(self, message):
         self._answer(message, self.status())

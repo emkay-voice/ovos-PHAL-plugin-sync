@@ -26,7 +26,7 @@ def device(name):
     (home / "mycroft.conf").write_text("{}")
     d = SyncPlugin(bus=FakeBus(), config={}, state=home / "state", settings_dir=home / "skills",
                    user_config=str(home / "mycroft.conf"), auto=False)
-    d.home, d._installed = home, dict
+    d.home, d._installed = home, lambda: ({}, {})
     return d
 
 

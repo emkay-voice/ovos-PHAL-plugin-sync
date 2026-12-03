@@ -19,8 +19,13 @@ talks on the bus, nothing in it is Emkay's.
 
 You do three workouts with the exercise coach in the bedroom in the morning.
 At work you start a workout on the PC, and the coach says *"that's number four
-today"*. You change the coach's music at work – the bedroom has it too. You
-install a skill on one – it comes to the others.
+today"*. You change the coach's music at work – the bedroom has it too.
+
+They are **synced, not connected** – and they can be very different: an old
+tablet in the bedroom cannot take what the work PC can. So skills are not
+copied between them. Your skills are kept in a **library**, and you choose
+which device gets which – from [my.emkay.ai](https://github.com/emkay-voice/my)
+or with *Install here* on the device's own page.
 
 - **You choose where the devices meet**: a private GitHub repository (free,
   works everywhere, also in a browser – the default), your own Nextcloud or
@@ -41,7 +46,7 @@ install a skill on one – it comes to the others.
 
 ## Adding a device
 
-On the first device, open the control panel's **Sync** page and start
+On the first device, open the control panel's **My devices** page and start
 sharing – with the help on the page for making a private GitHub repository
 and a token for it. Then **Show the code**: a QR code. On the next device,
 scan it (or download the code as a file and paste it in) under **Join**.
@@ -57,7 +62,8 @@ group's, and keeps its own events.
 |---|---|---|
 | The skills' **settings** | `settings.json` of every skill | newest change wins, per setting |
 | Language, location, units | `lang`, `location`, `time_format`, `date_format`, `system_unit`, … in mycroft.conf | newest change wins |
-| **Installing and removing** skills | from when the device joined: what was installed before is never pushed at the others | newest change wins; a device can say "not here" |
+| Your **library** of skills | a skill installed on any device (after it joined) or added from my.emkay.ai | never installed anywhere by itself |
+| **Orders** | "install / uninstall this skill on the bedroom device", from my.emkay.ai | carried out once, by that device only, within 14 days |
 | What **skills** share | events and values on the bus, below | events: all of them; values: newest wins |
 
 Kept to each device, always: microphone and speaker, wake word, voices,
@@ -102,8 +108,9 @@ def workout_done(self, program):
 
 ## The control panel
 
-The **Sync** page (in the Device group): whether this device shares and
-where, the devices with their names (rename this one), **Add another device**
+The **My devices** page (in the Device group): whether this device shares and
+where, the devices with their names (rename this one), your skills (*Install
+here*), **Add another device**
 (the QR code, or the code as a file), **Join**, **Start sharing** with help
 choosing a storage, what the skills share, and what this device shares.
 
@@ -117,9 +124,8 @@ shared. The page writes it.
 | `interval` | `60` | seconds between looks at the storage (a change here is written within seconds) |
 | `share_settings` | `true` | the skills' settings |
 | `share_config` | `true` | the keys in `config_keys` |
-| `share_skills` | `true` | installing and removing skills |
+| `follow_orders` | `true` | install and uninstall skills when ordered to from my.emkay.ai |
 | `config_keys` | language, location, units, formats | which mycroft.conf keys travel |
-| `not_here` | `[]` | skills (pip names) this device does not install or remove with the others |
 | `local_settings` | `[]` | `skill_id:key` or `*:key`: settings kept to this device |
 | `keep_days` | `400` | events older than this are let go |
 
