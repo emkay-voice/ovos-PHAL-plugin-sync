@@ -49,6 +49,9 @@ device's own, never shared):
     config_keys       lang, location, units, time and date formats
     local_settings    "skill_id:key" or "*:key" lines kept to this device
     keep_days         400: events older than this are let go
+    join_url          "": the join code as it is; a distribution can make it a
+                      link, e.g. "https://my.emkay.ai/#join=" - the code after
+                      "#" never leaves the browser that opens it
 """
 import base64
 import json
@@ -70,7 +73,7 @@ CODE_PREFIX = "OVOS-SYNC-1:"
 #: after a change on this device, wait this long for more before writing (s)
 SETTLE = 3.0
 DEFAULTS = {"interval": 60, "share_settings": True, "share_config": True, "follow_orders": True,
-            "config_keys": list(local.CONFIG_KEYS), "local_settings": [], "keep_days": 400}
+            "config_keys": list(local.CONFIG_KEYS), "local_settings": [], "keep_days": 400, "join_url": ""}
 #: orders older than this are not carried out any more (a device that was
 #: away for a month should not start installing what was asked back then)
 ORDER_DAYS = 14
@@ -396,7 +399,7 @@ class SyncPlugin(PHALPlugin):
     def handle_pair(self, message):
         if not self.joined:
             return self._answer(message, {"error": "sync.err.alone"})
-        self._answer(message, {"code": self.join_code()})
+        self._answer(message, {"code": (self.config.get("join_url") or "") + self.join_code()})
 
     def handle_code(self, message):
         if not self.joined:
@@ -406,6 +409,9 @@ class SyncPlugin(PHALPlugin):
 
     def handle_join(self, message):
         code = "".join((message.data.get("code") or "").split())
+        if "join=" in code:                     # the code as a link (join_url)
+            from urllib.parse import unquote
+            code = unquote(code.split("join=", 1)[1].split("&", 1)[0])
         try:
             if not code.startswith(CODE_PREFIX):
                 raise ValueError

@@ -216,3 +216,12 @@ def test_survives_a_restart(make, storage, tmp_path):
     again = SyncPlugin(bus=Bus(), config={}, state=work.home / "state", settings_dir=work.home / "skills",
                        user_config=str(work.home / "mycroft.conf"), auto=False)
     assert again.me == work.me and workouts_today(again) == 1       # even before it reaches the storage
+
+
+def test_the_code_as_a_link(make, storage):
+    bedroom = make("bedroom", {"join_url": "https://my.example/#join="})
+    ask(bedroom, "ovos.sync.setup", name="Bedroom", **storage)
+    link = ask(bedroom, "ovos.sync.pair")["code"]
+    assert link.startswith("https://my.example/#join=" + CODE_PREFIX)
+    work = make("work")
+    assert ask(work, "ovos.sync.join", code=link)["joined"]
