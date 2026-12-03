@@ -231,3 +231,34 @@ def test_skills_are_found_where_ovos_registers_them():
     from ovos_plugin_manager.utils import PluginTypes
     from ovos_phal_plugin_sync import local
     assert PluginTypes.SKILL.value in local.SKILL_GROUPS
+
+
+def test_it_looks_with_timers_not_a_waiting_thread(tmp_path, storage, monkeypatch):
+    """Emkay has no threads: a Timer is a call on the page's event loop, and
+    a thread that waits forever would hold the page. So: timers only."""
+    import threading
+    from conftest import Bus
+    from ovos_phal_plugin_sync import SyncPlugin
+    planned = []
+
+    class Timer:
+        def __init__(self, seconds, fn):
+            self.seconds, self.fn, self.daemon = seconds, fn, False
+        def start(self):
+            planned.append(self)
+        def cancel(self):
+            planned.remove(self)
+    monkeypatch.setattr(threading, "Timer", Timer)
+    home = tmp_path / "d"
+    (home / "skills").mkdir(parents=True)
+    d = SyncPlugin(bus=Bus(), config={"interval": 30}, state=home / "state", settings_dir=home / "skills",
+                   user_config=str(home / "x.json"), auto=True)
+    d._installed = lambda: ({}, {})
+    d.run()
+    assert [t.seconds for t in planned] == [1]
+    d.soon()
+    assert [t.seconds for t in planned] == [3.0]          # replaced, not added
+    planned[0].fn()
+    assert [t.seconds for t in planned] == [30]           # and the next look planned
+    d.shutdown()
+    assert planned == []

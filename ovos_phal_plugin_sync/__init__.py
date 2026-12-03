@@ -103,8 +103,9 @@ class SyncPlugin(PHALPlugin):
         self._auto = auto                      # False in tests: no thread, sync() by hand
         self.dir = Path(state) if state else state_dir()
         self.lock = threading.RLock()
-        self.poke = threading.Event()
         self.stopping = threading.Event()
+        self._timer = None
+        self._timer_lock = threading.Lock()
         self.last_sync = 0
         self.problem = ""                      # a key of the page's words, or ""
         self.problem_detail = ""
@@ -190,25 +191,45 @@ class SyncPlugin(PHALPlugin):
     # -- the loop --------------------------------------------------------------
 
     def run(self):
-        if not self._auto:
-            return
-        while not self.stopping.is_set():
+        """The template starts this as a thread. It only plans the first look:
+        the looks themselves are timers, not a thread that waits, so the
+        plugin also runs where there are no threads (Emkay in a browser,
+        where a Timer is a call on the page's event loop)."""
+        if self._auto:
+            self._plan(1)
+
+    def _plan(self, seconds):
+        """Look at the storage in `seconds` (instead of when planned before)."""
+        with self._timer_lock:
+            if self.stopping.is_set():
+                return
+            if self._timer is not None:
+                self._timer.cancel()
+            self._timer = threading.Timer(seconds, self._look)
+            self._timer.daemon = True
+            self._timer.start()
+
+    def _look(self):
+        try:
             if self.joined:
                 self.sync()
-            self.poke.wait(max(10, int(self.config.get("interval", 60))))
-            if self.poke.is_set():
-                self.poke.clear()
-                self.stopping.wait(SETTLE)
+        except Exception as e:   # a failed look must not end the looking
+            LOG.error(f"{NAME}: sync failed: {e!r}")
+        self._plan(max(10, int(self.config.get("interval", 60))))
 
     def shutdown(self):
         self.stopping.set()
-        self.poke.set()
+        with self._timer_lock:
+            if self._timer is not None:
+                self._timer.cancel()
         for topic, handler in self.handlers:
             self.bus.remove(topic, handler)
         super().shutdown()
 
     def soon(self):
-        self.poke.set()
+        """Something changed here: write it in a moment (more may follow)."""
+        if self._auto:
+            self._plan(SETTLE)
 
     # -- this device's changes ------------------------------------------------
 
