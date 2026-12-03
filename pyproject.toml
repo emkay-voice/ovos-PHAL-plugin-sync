@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ovos-PHAL-plugin-sync"
+version = "0.0.1a1"
+description = "OpenVoiceOS PHAL plugin: several devices that are one assistant - settings, skills and skills' memory shared through a storage you choose, sealed with a secret only your devices know"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "emkay-voice"}]
+maintainers = [{name = "Andreas Lorensen"}]
+requires-python = ">=3.9"
+keywords = ["ovos", "openvoiceos", "plugin", "phal", "sync", "privacy", "multi-device", "emkay"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Home Automation",
+]
+dependencies = [
+    "ovos-plugin-manager",
+    "ovos-bus-client",
+    "ovos-utils",
+    "ovos-config",
+    "requests",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/emkay-voice/ovos-PHAL-plugin-sync"
+Issues = "https://github.com/emkay-voice/ovos-PHAL-plugin-sync/issues"
+Emkay = "https://github.com/emkay-voice/emkay"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-PHAL-plugin-sync/dev/res/icon.png"
+
+[project.entry-points."opm.phal"]
+"ovos-PHAL-plugin-sync" = "ovos_phal_plugin_sync:SyncPlugin"
+
+[tool.setuptools]
+packages = ["ovos_phal_plugin_sync", "ovos_phal_plugin_sync.backends"]
+
+[tool.setuptools.package-data]
+ovos_phal_plugin_sync = ["controlpanel.json", "controlpanel.svg", "locale/*/*.json"]

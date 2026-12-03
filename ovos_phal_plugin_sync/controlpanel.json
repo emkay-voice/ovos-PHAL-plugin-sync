@@ -1,0 +1,114 @@
+{
+ "controlpanel": 1,
+ "id": "sync",
+ "title": "sync.title",
+ "heading": "sync.heading",
+ "group": "device",
+ "order": 20,
+ "icon": "controlpanel.svg",
+ "bus": "ovos.sync.",
+ "blocks": [
+  {"type": "text", "text": "sync.intro"},
+  {
+   "type": "status",
+   "heading": "sync.now.title",
+   "query": "ovos.sync.status",
+   "refresh": 20,
+   "rows": [
+    {"label": "sync.state", "value": "{state@sync.state}"},
+    {"label": "sync.this", "value": "{name}"},
+    {"label": "sync.storage", "value": "{storage}", "when": "joined"},
+    {"label": "sync.last", "value": "{last:time}", "when": "last"},
+    {"label": "sync.problem", "value": "{detail}", "when": "problem"},
+    {"text": "sync.alone.hint", "when": "alone"}
+   ],
+   "actions": [
+    {"label": "sync.now", "send": "ovos.sync.now", "when": "joined", "done": "sync.now.done"},
+    {"label": "sync.leave", "send": "ovos.sync.leave", "when": "joined", "confirm": "sync.leave.sure", "done": "sync.leave.done"}
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "sync.devices.title",
+   "query": "ovos.sync.status",
+   "items": "devices",
+   "key": "device",
+   "title": "{name}",
+   "meta": "sync.devices.meta",
+   "split": {"by": "me", "true": "sync.devices.this", "false": "sync.devices.others"},
+   "rename": {"field": "name", "send": "ovos.sync.rename", "when": "me", "max_length": 40, "label": "sync.devices.rename"},
+   "empty": "sync.devices.none"
+  },
+  {
+   "type": "qr",
+   "heading": "sync.add.title",
+   "text": "sync.add.intro",
+   "action": {"label": "sync.add.button", "send": "ovos.sync.pair"},
+   "field": "code",
+   "note": "sync.add.note"
+  },
+  {
+   "type": "actions",
+   "actions": [
+    {"label": "sync.add.file", "download": "ovos.sync.code", "privileged": true,
+     "file": {"data": "data", "name": "join-code.txt", "type": "text/plain"}}
+   ]
+  },
+  {
+   "type": "form",
+   "heading": "sync.join.title",
+   "fields": [
+    {"name": "code", "label": "sync.join.code", "type": "password", "required": true, "max_length": 2000, "hint": "sync.join.code.hint"},
+    {"name": "name", "label": "sync.field.name", "hint": "sync.field.name.hint", "max_length": 40}
+   ],
+   "query": "ovos.sync.form",
+   "save": {"send": "ovos.sync.join", "label": "sync.join.button"}
+  },
+  {
+   "type": "form",
+   "heading": "sync.start.title",
+   "fields": [
+    {"name": "name", "label": "sync.field.name", "hint": "sync.field.name.hint", "max_length": 40},
+    {"name": "type", "label": "sync.field.type", "type": "select", "default": "github", "required": true,
+     "options": [
+      {"value": "github", "label": "sync.type.github"},
+      {"value": "webdav", "label": "sync.type.webdav"},
+      {"value": "folder", "label": "sync.type.folder"}
+     ]},
+    {"name": "repo", "label": "sync.field.repo", "hint": "sync.field.repo.hint", "show_when": {"type": "github"}},
+    {"name": "token", "label": "sync.field.token", "type": "password", "hint": "sync.field.token.hint", "show_when": {"type": "github"}},
+    {"name": "url", "label": "sync.field.url", "type": "url", "hint": "sync.field.url.hint", "show_when": {"type": "webdav"}},
+    {"name": "user", "label": "sync.field.user", "show_when": {"type": "webdav"}},
+    {"name": "password", "label": "sync.field.password", "type": "password", "show_when": {"type": "webdav"}},
+    {"name": "path", "label": "sync.field.path", "hint": "sync.field.path.hint", "show_when": {"type": "folder"}}
+   ],
+   "query": "ovos.sync.form",
+   "save": {"send": "ovos.sync.setup", "label": "sync.start.button"}
+  },
+  {"type": "text", "heading": "sync.help.title", "text": "sync.help.intro",
+   "steps": ["sync.help.github", "sync.help.webdav", "sync.help.folder"]},
+  {
+   "type": "list",
+   "heading": "sync.shared.title",
+   "query": "ovos.sync.status",
+   "items": "spaces",
+   "key": "ns",
+   "title": "{ns}",
+   "meta": "sync.shared.meta",
+   "empty": "sync.shared.none"
+  },
+  {
+   "type": "form",
+   "heading": "sync.what.title",
+   "fields": [
+    {"name": "share_settings", "label": "sync.what.settings", "type": "checkbox", "default": true},
+    {"name": "share_config", "label": "sync.what.config", "type": "checkbox", "default": true},
+    {"name": "share_skills", "label": "sync.what.skills", "type": "checkbox", "default": true},
+    {"name": "not_here", "label": "sync.what.notHere", "type": "lines", "hint": "sync.what.notHere.hint"},
+    {"name": "local_settings", "label": "sync.what.local", "type": "lines", "hint": "sync.what.local.hint"},
+    {"name": "interval", "label": "sync.what.interval", "type": "number", "min": 10, "max": 3600, "default": 60}
+   ],
+   "save": {"config": "PHAL.ovos-PHAL-plugin-sync", "reload": "ovos.sync.reload"}
+  }
+ ]
+}
