@@ -83,7 +83,16 @@
     "label": "sync.devices.rename"
    },
    "empty": "sync.devices.none",
-   "hide_empty": true
+   "hide_empty": true,
+   "actions": [
+    {
+     "label": "sync.devices.remove",
+     "send": "ovos.sync.remove",
+     "when": "!me",
+     "confirm": "sync.devices.remove.sure",
+     "done": "sync.devices.remove.done"
+    }
+   ]
   },
   {
    "type": "list",

@@ -15,6 +15,7 @@ A member is a device (an assistant) or a page that looks after the devices
     settings    {skill_id: {key: {"v", "t"}}}          the skills' settings
     config      {key: {"v", "t"}}                      shared mycroft.conf keys
     library     {pip name: {"want": bool, "t"}}        the skills the person has, to put on devices
+    removed     {member id: {"t"}}                     members taken off the list (until they write again)
     orders      [{"id", "t", "to", "do", "skill"}]     install/uninstall a skill on one device
     applied     [order id, ...]                        orders this device has carried out
     here        {pip name: {"v": version, "id": skill id}}   (a device) what is installed on it now
@@ -25,7 +26,7 @@ Put together (merge):
 - events and orders are the union of everybody's, by id, in time order - so
   a workout done on the bedroom Emkay and one done at work are both counted,
   however late the work PC comes online;
-- values, settings, config and library: the newest change wins, per key (the
+- values, settings, config, library and removed: the newest change wins, per key (the
   time, then the member id so every member picks the same one);
 - here, meta and applied stay each device's own: they say what it is.
 """
@@ -39,7 +40,7 @@ KEEP_APPLIED = 300
 def empty(device: str, name: str, kind: str = "device") -> dict:
     return {"v": VERSION, "device": device, "name": name, "kind": kind, "seen": 0, "seq": 0,
             "events": [], "values": {}, "settings": {}, "config": {}, "library": {},
-            "orders": [], "applied": [], "here": {}, "meta": {}}
+            "orders": [], "applied": [], "here": {}, "meta": {}, "removed": {}}
 
 
 class Journal:
@@ -111,7 +112,7 @@ def _newer(a: dict, a_dev: str, b: dict, b_dev: str) -> bool:
 
 def merge(files: list) -> dict:
     """All the members' files as one view."""
-    out = {"events": [], "orders": [], "values": {}, "settings": {}, "config": {}, "library": {},
+    out = {"events": [], "orders": [], "values": {}, "settings": {}, "config": {}, "library": {}, "removed": {},
            "devices": [], "meta": {}, "applied": set()}
     seen_ids = set()
     winner = {}  # (section, group, key) -> member that wrote what is there
@@ -135,7 +136,7 @@ def merge(files: list) -> dict:
                     if have is None or _newer(entry, dev, have, winner[(section, group, key)]):
                         out[section][group][key] = copy.deepcopy(entry)
                         winner[(section, group, key)] = dev
-        for section in ("config", "library"):
+        for section in ("config", "library", "removed"):
             for key, entry in f.get(section, {}).items():
                 have = out[section].get(key)
                 if have is None or _newer(entry, dev, have, winner[(section, "", key)]):
@@ -143,6 +144,10 @@ def merge(files: list) -> dict:
                     winner[(section, "", key)] = dev
     for section in ("events", "orders"):
         out[section].sort(key=lambda e: (e.get("t", 0), e.get("id", "")))
+    # a member taken off the list is not shown; what it did still counts. One
+    # that writes again after it was removed is in use, and is shown again
+    out["devices"] = [d for d in out["devices"]
+                      if d["seen"] > out["removed"].get(d["device"], {}).get("t", -1)]
     out["winners"] = winner
     return out
 

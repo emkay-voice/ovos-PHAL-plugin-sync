@@ -262,3 +262,35 @@ def test_it_looks_with_timers_not_a_waiting_thread(tmp_path, storage, monkeypatc
     assert [t.seconds for t in planned] == [30]           # and the next look planned
     d.shutdown()
     assert planned == []
+
+
+def test_a_device_taken_off_the_list(make, storage):
+    bedroom, living, work = group(make, storage)
+    ask(bedroom, "ovos.sync.event", ns=COACH, kind="workout", data={})
+    for d in (bedroom, living, work):
+        d.sync()
+    assert ask(work, "ovos.sync.remove", device=work.me)["error"] == "sync.err.remove"
+    ask(work, "ovos.sync.remove", device=bedroom.me)   # the old tablet is gone
+    work.sync()
+    living.sync()
+    names = lambda d: sorted(x["name"] for x in ask(d, "ovos.sync.status")["devices"])
+    assert names(living) == names(work) == ["Living room", "Work PC"]
+    assert workouts_today(living) == 1                 # what it did still counts
+
+
+def test_one_taken_off_by_mistake_comes_back_when_it_syncs(make, storage):
+    bedroom, living, work = group(make, storage)
+    ask(work, "ovos.sync.remove", device=bedroom.me)
+    work.sync()
+    bedroom.sync()                                      # it is in use: it writes again
+    work.sync()
+    assert "Bedroom" in [x["name"] for x in ask(work, "ovos.sync.status")["devices"]]
+
+
+def test_leaving_takes_it_off_the_others_list(make, storage):
+    bedroom, living, work = group(make, storage)
+    work.sync()
+    ask(work, "ovos.sync.leave")
+    bedroom.sync()
+    assert "Work PC" not in [x["name"] for x in ask(bedroom, "ovos.sync.status")["devices"]]
+    assert ask(work, "ovos.sync.status")["alone"]

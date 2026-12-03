@@ -35,7 +35,8 @@ For the control panel and setting it up:
     ovos.sync.join     {"code", "name"}
     ovos.sync.now      {} -> sync now
     ovos.sync.rename   {"device", "name"}
-    ovos.sync.leave    {} -> forget the group on this device
+    ovos.sync.leave    {} -> forget the group on this device (and off the others' list)
+    ovos.sync.remove   {"device"} -> take another device off the list
     ovos.sync.install  {"skill"} -> install a skill of the library here
     ovos.sync.forget   {"skill"} -> take a skill out of the library
 
@@ -135,7 +136,8 @@ class SyncPlugin(PHALPlugin):
                          ("ovos.sync.reload", self.handle_reload), ("ovos.sync.form", self.handle_form),
                          ("ovos.sync.event", self.handle_event), ("ovos.sync.events", self.handle_events),
                          ("ovos.sync.set", self.handle_set), ("ovos.sync.get", self.handle_get),
-                         ("ovos.sync.install", self.handle_install), ("ovos.sync.forget", self.handle_forget)]
+                         ("ovos.sync.install", self.handle_install), ("ovos.sync.forget", self.handle_forget),
+                         ("ovos.sync.remove", self.handle_remove)]
         for topic, handler in self.handlers:
             self.bus.on(topic, handler)
 
@@ -351,6 +353,8 @@ class SyncPlugin(PHALPlugin):
                 if self._own_file() not in files:
                     self.journal.dirty = True        # new here, or the storage was emptied
                 self._remerge()
+                if self.view["removed"].get(self.me, {}).get("t", -1) >= self.journal.data["seen"]:
+                    self.journal.dirty = True        # taken off the list, but in use: back on it
                 changed = self.apply()
                 if self.journal.dirty:
                     sealed = crypto.seal(self.state["secret"],
@@ -449,8 +453,32 @@ class SyncPlugin(PHALPlugin):
         self._now()
         self._answer(message, self.status())
 
+    def handle_remove(self, message):
+        """Take a device off the list. What it did (its events) still counts;
+        if it is still in use, it is back on the list when it writes again."""
+        device = message.data.get("device", "")
+        if not device or device == self.me:
+            return self._answer(message, {"error": "sync.err.remove"})
+        with self.lock:
+            self.journal.set_flat("removed", device, {})
+            self._save("journal.json", self.journal.data)
+            self._remerge()
+        self.soon()
+        self._answer(message, {})
+
     def handle_leave(self, message):
         with self.lock:
+            if self.joined:
+                # off the others' list too: say so in this device's own file
+                # before forgetting the group, if the storage can be reached
+                self.journal.set_flat("removed", self.me, {"t": time.time() + 1})
+                try:
+                    sealed = crypto.seal(self.state["secret"], json.dumps(self.journal.data, ensure_ascii=False).encode())
+                    self._backend().write(self._own_file(), sealed)
+                except BackendError as e:
+                    LOG.info(f"{NAME}: could not tell the others this device left: {e}")
+                self.journal.data["removed"].pop(self.me, None)
+                self._save("journal.json", self.journal.data)
             for key in ("secret", "storage", "snap"):
                 self.state.pop(key, None)
             self.others = {}

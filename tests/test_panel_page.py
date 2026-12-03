@@ -12,7 +12,7 @@ PKG = Path(__file__).resolve().parents[1] / "ovos_phal_plugin_sync"
 TEXT = (PKG / "controlpanel.json").read_text(encoding="utf-8")
 PAGE = json.loads(TEXT)
 MESSAGES = {"ovos.sync.status", "ovos.sync.now", "ovos.sync.leave", "ovos.sync.rename", "ovos.sync.pair",
-            "ovos.sync.code", "ovos.sync.form", "ovos.sync.install", "ovos.sync.forget", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload"}
+            "ovos.sync.code", "ovos.sync.form", "ovos.sync.install", "ovos.sync.forget", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload", "ovos.sync.remove"}
 
 
 def test_own_messages_and_an_icon():
