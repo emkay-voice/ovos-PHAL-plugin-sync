@@ -63,5 +63,5 @@ def test_the_form_never_shows_a_token(make, tmp_path):
 def test_the_panel_reads_it():
     described = pytest.importorskip("ovos_webui.described")
     page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
-    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "actions", "form", "form",
+    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "actions", "form", "text", "text", "form",
                                                    "text", "list", "form"]

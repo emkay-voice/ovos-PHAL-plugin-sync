@@ -163,6 +163,21 @@
    }
   },
   {
+   "type": "text",
+   "heading": "sync.type.github",
+   "text": "sync.github.intro",
+   "steps": [
+    "sync.github.step1",
+    "sync.github.step2",
+    "sync.github.step3",
+    "sync.github.step4"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "sync.github.note"
+  },
+  {
    "type": "form",
    "heading": "sync.start.title",
    "fields": [
