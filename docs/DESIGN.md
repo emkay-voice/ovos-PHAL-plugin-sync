@@ -75,7 +75,19 @@ anywhere by itself. Instead:
   Orders older than 14 days are let go, so a device that was away for a month
   does not start installing old wishes;
 - every device describes what is installed on it (`here`) and its skills'
-  settings forms (`meta`, from settingsmeta), so my.emkay.ai can show them.
+  settings forms (`meta`, from settingsmeta), so my.emkay.ai can show them;
+- a skill that isn't on PyPI comes with its order and its library entry
+  (emkay-voice/blocks#67): a `source` (a GitHub address, which pip installs
+  as it is) or a `package` – the wheel of a skill made in Emkay Blocks,
+  sealed like the members' files and put in the storage as
+  `pkg-<sha256 of the wheel>.sealed`, with `{"file", "wheel", "sha256"}` in
+  the order. The device fetches it, checks that it opens with the group's
+  secret, that it is the wheel the order names and that the wheel is the
+  skill the order is for, keeps it in its state folder and gives its path to
+  `ovos.pip.install`. Such an order is a new version, so it is carried out
+  even if the skill is there; and when the package is not what it says, the
+  order is let go – a PyPI package of the same name is never installed
+  instead. A package file is no member's file: merging skips them.
 
 ## Sealing
 

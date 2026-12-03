@@ -14,9 +14,10 @@ A member is a device (an assistant) or a page that looks after the devices
     values      {ns: {key: {"v", "t"}}}                a skill's shared values
     settings    {skill_id: {key: {"v", "t"}}}          the skills' settings
     config      {key: {"v", "t"}}                      shared mycroft.conf keys
-    library     {pip name: {"want": bool, "t"}}        the skills the person has, to put on devices
+    library     {pip name: {"want": bool, "t", "source"?, "package"?}}   the skills the person has, to put on devices
+                (one that isn't on PyPI: its GitHub address, or its sealed package in the storage)
     removed     {member id: {"t"}}                     members taken off the list (until they write again)
-    orders      [{"id", "t", "to", "do", "skill"}]     install/uninstall a skill on one device
+    orders      [{"id", "t", "to", "do", "skill", "source"?, "package"?}]   install/uninstall a skill on one device
     applied     [order id, ...]                        orders this device has carried out
     here        {pip name: {"v": version, "id": skill id}}   (a device) what is installed on it now
     meta        {skill id: settingsmeta}               (a device) its skills' settings forms
@@ -67,8 +68,10 @@ class Journal:
         self.dirty = True
         return event
 
-    def add_order(self, to: str, do: str, skill: str) -> dict:
-        order = {"id": self._next_id(), "t": time.time(), "to": to, "do": do, "skill": skill}
+    def add_order(self, to: str, do: str, skill: str, **how) -> dict:
+        """how: source (a GitHub address) or package ({"file", "wheel", "sha256"}), for a skill not on PyPI."""
+        order = {"id": self._next_id(), "t": time.time(), "to": to, "do": do, "skill": skill,
+                 **{k: v for k, v in how.items() if k in ("source", "package") and v}}
         self.data["orders"].append(order)
         self.dirty = True
         return order

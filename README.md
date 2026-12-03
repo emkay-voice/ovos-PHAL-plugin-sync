@@ -64,6 +64,7 @@ group's, and keeps its own events.
 | Language, location, units | `lang`, `location`, `time_format`, `date_format`, `system_unit`, … in mycroft.conf | newest change wins |
 | Your **library** of skills | a skill installed on any device (after it joined) or added from my.emkay.ai | never installed anywhere by itself |
 | **Orders** | "install / uninstall this skill on the bedroom device", from my.emkay.ai | carried out once, by that device only, within 14 days |
+| Skills **not on PyPI** | one made in [Emkay Blocks](https://blocks.emkay.ai) (its wheel, sealed, in the storage as `pkg-<sha256>.sealed`) or a GitHub address, with its order and in the library | the device fetches, checks and opens it, and installs it the normal OVOS way – never a PyPI package of the same name instead |
 | What **skills** share | events and values on the bus, below | events: all of them; values: newest wins |
 
 Kept to each device, always: microphone and speaker, wake word, voices,

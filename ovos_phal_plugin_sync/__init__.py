@@ -55,7 +55,9 @@ device's own, never shared):
                       "#" never leaves the browser that opens it
 """
 import base64
+import hashlib
 import json
+import re
 import threading
 import time
 import uuid
@@ -78,6 +80,28 @@ DEFAULTS = {"interval": 60, "share_settings": True, "share_config": True, "follo
 #: orders older than this are not carried out any more (a device that was
 #: away for a month should not start installing what was asked back then)
 ORDER_DAYS = 14
+
+# A skill that isn't on PyPI comes with its order and its library entry
+# (emkay-voice/ovos-PHAL-plugin-sync#2): a GitHub address, which OVOS' pip
+# (and Emkay's) installs as it is, or a package – a skill made in Emkay
+# Blocks, its wheel sealed with the group's secret in the storage, next to
+# the devices' files: {"file": "pkg-<sha256>.sealed", "wheel": "<name>-<version>-py3-none-any.whl", "sha256"}
+GITHUB = re.compile(r"^git\+https://github\.com/[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}?(?:\.git)?"
+                    r"(?:@[A-Za-z0-9._/-]{1,200})?$")
+PACKAGE_FILE = re.compile(r"^pkg-[0-9a-f]{64}\.sealed$")
+WHEEL = re.compile(r"^([A-Za-z0-9_.]+)-([A-Za-z0-9_.+!]+)-py3-none-any\.whl$")
+#: a package is a skill, not a library: no bigger than this
+PACKAGE_MAX = 20_000_000
+
+
+def canonical(name: str) -> str:
+    """A project's name as pip compares them: "ovos_skill_X" is "ovos-skill-x"."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def is_package_file(name: str) -> bool:
+    """A sealed package in the storage, not a device's file."""
+    return bool(PACKAGE_FILE.match(name))
 
 
 def default_name() -> str:
@@ -318,12 +342,56 @@ class SyncPlugin(PHALPlugin):
                 continue
             skill = order.get("skill", "")
             if order.get("t", 0) >= too_old and local.PIP_NAME.match(skill):
-                if order.get("do") == "install" and skill not in here:
+                if order.get("do") == "install" and (order.get("package") or order.get("source")):
+                    # one with a package or a GitHub address is a new version: installed even if here –
+                    # and never a package of the same name from PyPI instead
+                    spec = self.install_spec(skill, order)
+                    if spec:
+                        self.bus.emit(Message("ovos.pip.install", {"packages": [spec]}))
+                elif order.get("do") == "install" and skill not in here:
                     self.bus.emit(Message("ovos.pip.install", {"packages": [skill]}))
                 elif order.get("do") == "uninstall" and skill in here:
                     self.bus.emit(Message("ovos.pip.uninstall", {"packages": [skill]}))
             self.journal.applied(order["id"])
             self.view["applied"].add(order["id"])
+
+    def install_spec(self, skill: str, entry: dict):
+        """What to give OVOS' installer for a skill that isn't on PyPI – its
+        GitHub address, or the path of its package's wheel, fetched from the
+        storage and opened here – or None for one that is (its name).
+        A package that can't be fetched now raises BackendError, so the order
+        waits for the next look; one that isn't what it says is left out."""
+        source = str(entry.get("source") or "")
+        if GITHUB.match(source):
+            return source
+        pkg = entry.get("package")
+        if not isinstance(pkg, dict):
+            return None
+        wheel, file, sha = str(pkg.get("wheel") or ""), str(pkg.get("file") or ""), str(pkg.get("sha256") or "")
+        m = WHEEL.match(wheel)
+        if not m or not is_package_file(file) or file != f"pkg-{sha}.sealed" or canonical(m.group(1)) != canonical(skill):
+            LOG.warning(f"{NAME}: the package for {skill} is not one I can install: {pkg}")
+            return None
+        path = self.dir / "packages" / wheel
+        if not (path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == sha):
+            sealed = self._backend().read(file)
+            if len(sealed) > PACKAGE_MAX * 2:
+                LOG.warning(f"{NAME}: the package for {skill} is too big")
+                return None
+            try:
+                blob = crypto.unseal(self.state["secret"], sealed)
+            except crypto.SealError as e:
+                LOG.warning(f"{NAME}: the package for {skill} is not ours: {e}")
+                return None
+            if hashlib.sha256(blob).hexdigest() != sha:
+                LOG.warning(f"{NAME}: the package for {skill} is not the one ordered")
+                return None
+            path.parent.mkdir(parents=True, exist_ok=True)
+            # only the newest of a skill is kept here
+            for old in path.parent.glob(f"{m.group(1)}-*.whl"):
+                old.unlink()
+            path.write_bytes(blob)
+        return str(path)
 
     def sync(self):
         """Look at the storage once: read what is new from the others, take
@@ -340,7 +408,7 @@ class SyncPlugin(PHALPlugin):
                 backend = self._backend()
                 files = backend.list()
                 for name, tag in files.items():
-                    if name == self._own_file() or self.others.get(name, {}).get("tag") == tag:
+                    if name == self._own_file() or self.others.get(name, {}).get("tag") == tag or is_package_file(name):
                         continue
                     try:
                         data = json.loads(crypto.unseal(self.state["secret"], backend.read(name)))
@@ -548,9 +616,19 @@ class SyncPlugin(PHALPlugin):
     def handle_install(self, message):
         """Install a skill of the person's library on this device."""
         skill = message.data.get("skill", "")
-        if skill not in self.view["library"] or not local.PIP_NAME.match(skill):
+        entry = self.view["library"].get(skill)
+        if entry is None or not local.PIP_NAME.match(skill):
             return self._answer(message, {"error": "sync.err.notInLibrary"})
-        self.bus.emit(Message("ovos.pip.install", {"packages": [skill]}))
+        spec = skill
+        if entry.get("package") or entry.get("source"):
+            # made in Emkay Blocks, or from GitHub: as it came, never PyPI's of the same name
+            try:
+                spec = self.install_spec(skill, entry)
+            except BackendError as e:
+                return self._answer(message, {"error": "sync.err.storage", "detail": str(e)[:300]})
+            if not spec:
+                return self._answer(message, {"error": "sync.err.notInLibrary"})
+        self.bus.emit(Message("ovos.pip.install", {"packages": [spec]}))
         self._answer(message, {})
 
     def handle_forget(self, message):
