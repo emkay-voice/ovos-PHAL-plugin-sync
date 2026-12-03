@@ -10,7 +10,7 @@ from pathlib import Path
 #: mycroft.conf keys that describe the person rather than the device
 CONFIG_KEYS = ("lang", "secondary_langs", "location", "time_format", "date_format",
                "system_unit", "temperature_unit", "windspeed_unit", "precipitation_unit")
-SKILL_GROUPS = ("opm.skills", "ovos.plugin.skill")
+SKILL_GROUPS = ("opm.skill", "ovos.plugin.skill")   # as ovos-plugin-manager names them
 PIP_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
 

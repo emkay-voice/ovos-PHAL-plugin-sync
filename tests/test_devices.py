@@ -225,3 +225,9 @@ def test_the_code_as_a_link(make, storage):
     assert link.startswith("https://my.example/#join=" + CODE_PREFIX)
     work = make("work")
     assert ask(work, "ovos.sync.join", code=link)["joined"]
+
+
+def test_skills_are_found_where_ovos_registers_them():
+    from ovos_plugin_manager.utils import PluginTypes
+    from ovos_phal_plugin_sync import local
+    assert PluginTypes.SKILL.value in local.SKILL_GROUPS
