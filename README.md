@@ -108,11 +108,13 @@ def workout_done(self, program):
 
 ## The control panel
 
-The **My devices** page (in the Device group): whether this device shares and
-where, the devices with their names (rename this one), your skills (*Install
-here*), **Add another device**
-(the QR code, or the code as a file), **Join**, **Start sharing** with help
-choosing a storage, what the skills share, and what this device shares.
+The **My devices** page, in the everyday part of the menu. On top: whether
+this device shares and where, the devices with their names (rename this one),
+your skills (*Install here*), **Add another device** (the QR code), and – only
+while this device doesn't share yet – **Join** and **Start sharing**. Folded
+away under **Advanced**: the code as a file, help choosing a storage, what the
+skills share, and what this device shares. A panel that doesn't know the fold
+yet shows it all as one page.
 
 ## Configuration
 

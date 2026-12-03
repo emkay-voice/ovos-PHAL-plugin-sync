@@ -3,8 +3,8 @@
  "id": "sync",
  "title": "sync.title",
  "heading": "sync.heading",
- "group": "device",
- "order": 20,
+ "group": "everyday",
+ "order": 29,
  "icon": "controlpanel.svg",
  "bus": "ovos.sync.",
  "blocks": [
@@ -82,7 +82,8 @@
     "max_length": 40,
     "label": "sync.devices.rename"
    },
-   "empty": "sync.devices.none"
+   "empty": "sync.devices.none",
+   "hide_empty": true
   },
   {
    "type": "list",
@@ -124,21 +125,6 @@
    "link": true
   },
   {
-   "type": "actions",
-   "actions": [
-    {
-     "label": "sync.add.file",
-     "download": "ovos.sync.code",
-     "privileged": true,
-     "file": {
-      "data": "data",
-      "name": "join-code.txt",
-      "type": "text/plain"
-     }
-    }
-   ]
-  },
-  {
    "type": "form",
    "heading": "sync.join.title",
    "fields": [
@@ -161,22 +147,8 @@
    "save": {
     "send": "ovos.sync.join",
     "label": "sync.join.button"
-   }
-  },
-  {
-   "type": "text",
-   "heading": "sync.type.github",
-   "text": "sync.github.intro",
-   "steps": [
-    "sync.github.step1",
-    "sync.github.step2",
-    "sync.github.step3",
-    "sync.github.step4"
-   ]
-  },
-  {
-   "type": "text",
-   "text": "sync.github.note"
+   },
+   "show": "!joined"
   },
   {
    "type": "form",
@@ -263,7 +235,41 @@
    "save": {
     "send": "ovos.sync.setup",
     "label": "sync.start.button"
-   }
+   },
+   "show": "!joined"
+  },
+  {
+   "type": "actions",
+   "actions": [
+    {
+     "label": "sync.add.file",
+     "download": "ovos.sync.code",
+     "privileged": true,
+     "file": {
+      "data": "data",
+      "name": "join-code.txt",
+      "type": "text/plain"
+     }
+    }
+   ],
+   "advanced": true
+  },
+  {
+   "type": "text",
+   "heading": "sync.type.github",
+   "text": "sync.github.intro",
+   "steps": [
+    "sync.github.step1",
+    "sync.github.step2",
+    "sync.github.step3",
+    "sync.github.step4"
+   ],
+   "advanced": true
+  },
+  {
+   "type": "text",
+   "text": "sync.github.note",
+   "advanced": true
   },
   {
    "type": "text",
@@ -273,7 +279,8 @@
     "sync.help.github",
     "sync.help.webdav",
     "sync.help.folder"
-   ]
+   ],
+   "advanced": true
   },
   {
    "type": "list",
@@ -283,7 +290,9 @@
    "key": "ns",
    "title": "{ns}",
    "meta": "sync.shared.meta",
-   "empty": "sync.shared.none"
+   "empty": "sync.shared.none",
+   "advanced": true,
+   "hide_empty": true
   },
   {
    "type": "form",
@@ -325,7 +334,8 @@
    "save": {
     "config": "PHAL.ovos-PHAL-plugin-sync",
     "reload": "ovos.sync.reload"
-   }
+   },
+   "advanced": true
   }
  ]
 }

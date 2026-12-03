@@ -545,7 +545,8 @@ class SyncPlugin(PHALPlugin):
         cls = known_backends().get(storage.get("type"))
         for key in getattr(cls, "SECRET", ()):
             storage.pop(key, None)
-        self._answer(message, dict(storage, name=self.state["name"]))
+        # joined: the forms to join or start sharing are only shown while not
+        self._answer(message, dict(storage, name=self.state["name"], joined=self.joined))
 
     # -- for skills --------------------------------------------------------
 

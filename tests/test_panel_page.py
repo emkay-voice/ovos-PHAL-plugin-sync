@@ -63,8 +63,15 @@ def test_the_form_never_shows_a_token(make, tmp_path):
 def test_the_panel_reads_it():
     described = pytest.importorskip("ovos_webui.described")
     page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
-    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "actions", "form", "text", "text", "form",
+    assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "form", "form", "actions", "text", "text",
                                                    "text", "list", "form"]
+
+
+def test_the_simple_part_on_top(make):
+    top = [b for b in PAGE["blocks"] if not b.get("advanced")]
+    assert [b["type"] for b in top] == ["text", "status", "list", "list", "qr", "form", "form"]
+    assert {b["save"]["send"] for b in top if b.get("show") == "!joined"} == {"ovos.sync.join", "ovos.sync.setup"}
+    assert ask(make("d"), "ovos.sync.form")["joined"] is False and PAGE["group"] == "everyday"
 
 
 def test_a_device_that_never_wrote_is_not_from_1970(make):
