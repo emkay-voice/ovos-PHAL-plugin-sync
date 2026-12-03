@@ -142,6 +142,15 @@ python tools/three_devices.py     # three devices, a workout counted across them
 pytest tests
 ```
 
+## Goes with
+
+- [my.emkay.ai](https://github.com/emkay-voice/my) – My Emkay: your devices,
+  the skills on each, your library of skills and their settings, from any
+  browser. One more member of the group, with no server of its own.
+- [ovos-skill-my-devices](https://github.com/emkay-voice/ovos-skill-my-devices)
+  – *"sync with my other devices"*, *"when did you last sync?"*, *"which
+  devices are you together with?"*
+
 ## License
 
 Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen.
