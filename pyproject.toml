@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-PHAL-plugin-sync"
-version = "0.0.1a9"
+version = "0.1.0"
 description = "OpenVoiceOS PHAL plugin: several devices that are one assistant - settings, skills and skills' memory shared through a storage you choose, sealed with a secret only your devices know"
 readme = "README.md"
 license = {text = "Apache-2.0"}
