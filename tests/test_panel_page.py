@@ -24,7 +24,7 @@ def test_own_messages_and_an_icon():
 
 def test_every_language_has_every_word():
     files = {p.parent.name: json.loads(p.read_text(encoding="utf-8")) for p in (PKG / "locale").glob("*/controlpanel.json")}
-    assert len(files) == 12
+    assert len(files) == 14
     keys = set(files["en-US"])
     for lang, table in files.items():
         assert set(table) == keys, lang
