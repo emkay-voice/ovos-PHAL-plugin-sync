@@ -5,11 +5,10 @@ PC, the one in the living room and the one in the bedroom – without Home
 Assistant, without a server of anybody's, and without them having to be on
 the same network.
 
-> **Status: first proposal (alpha).** Events, values, the skills' settings,
-> language/location/units and installing/removing skills are shared;
-> storages: a folder, WebDAV and a private GitHub repository; a page in the
-> control panel with a QR code to add devices. It is here to try whether the
-> idea is good – see [docs/DESIGN.md](docs/DESIGN.md) for what is open.
+> Events, values, the skills' settings, language/location/units and
+> installing/removing skills are shared; storages: a folder, WebDAV and a
+> private GitHub repository; a page in the control panel with a QR code to
+> add devices. See [docs/DESIGN.md](docs/DESIGN.md) for what is still open.
 
 Made for [Emkay](https://github.com/emkay-voice/emkay) – where it is "My
 Emkay" – and works with any OpenVoiceOS: it is a plain PHAL plugin that
