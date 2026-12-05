@@ -1,5 +1,7 @@
 """The control panel page's words in every language Emkay ships, in one place
 to review and correct. Writes ovos_phal_plugin_sync/locale/<lang>/controlpanel.json.
+Swedish and Norwegian Bokmål are kept in locale/ by hand (machine translated,
+emkay-voice/design#3); this script leaves them alone.
 Run from the repository root:
 
     python tools/translations.py
