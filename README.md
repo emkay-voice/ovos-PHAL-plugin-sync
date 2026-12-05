@@ -1,5 +1,8 @@
 # <img src='res/icon.png' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-sync
 
+> **Concept** – an idea being tried out: built, but not yet used day to day.
+> It may change a lot, or be dropped. Not in the Emkay store yet.
+
 Several OpenVoiceOS devices that are **one assistant** – the one on the work
 PC, the one in the living room and the one in the bedroom – without Home
 Assistant, without a server of anybody's, and without them having to be on
