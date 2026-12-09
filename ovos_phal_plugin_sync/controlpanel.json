@@ -3,8 +3,7 @@
  "id": "sync",
  "title": "sync.title",
  "heading": "sync.heading",
- "group": "everyday",
- "order": 29,
+ "group": "device",
  "icon": "controlpanel.svg",
  "bus": "ovos.sync.",
  "blocks": [
