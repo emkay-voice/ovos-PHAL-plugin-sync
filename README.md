@@ -1,4 +1,4 @@
-# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-PHAL-plugin-sync/dev/res/icon.png' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-sync
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-PHAL-plugin-sync/main/res/icon.png' width='50' height='50' style='vertical-align:bottom'/> ovos-PHAL-plugin-sync
 
 Several OpenVoiceOS devices that are **one assistant** – the one on the work
 PC, the one in the living room and the one in the bedroom – without Home
@@ -8,7 +8,7 @@ the same network.
 > Events, values, the skills' settings, language/location/units and
 > installing/removing skills are shared; storages: a folder, WebDAV and a
 > private GitHub repository; a page in the control panel with a QR code to
-> add devices. See [docs/DESIGN.md](https://github.com/emkay-voice/ovos-PHAL-plugin-sync/blob/dev/docs/DESIGN.md) for what is still open.
+> add devices. See [docs/DESIGN.md](https://github.com/emkay-voice/ovos-PHAL-plugin-sync/blob/main/docs/DESIGN.md) for what is still open.
 
 Made for [Emkay](https://github.com/emkay-voice/emkay) – where it is "My
 Emkay" – and works with any OpenVoiceOS: it is a plain PHAL plugin that
