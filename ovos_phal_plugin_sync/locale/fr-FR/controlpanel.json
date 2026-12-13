@@ -88,5 +88,11 @@
  "sync.library.forget": "Retirer de la bibliothèque",
  "sync.library.forget.sure": "Le retirer de la bibliothèque ? Il reste sur les appareils qui l'ont.",
  "sync.library.none": "Les skills que tu installes sur l'un de tes appareils arrivent ici, pour que tu puisses les mettre sur les autres.",
- "sync.err.notInLibrary": "Ce skill n'est pas dans la bibliothèque."
+ "sync.err.notInLibrary": "Ce skill n'est pas dans la bibliothèque.",
+ "sync.expires": "Le jeton expire",
+ "sync.expires.soon": "Le jeton expire bientôt : crée-en un nouveau et colle-le ci-dessous tant que l'ancien fonctionne – chaque appareil le reprend tout seul.",
+ "sync.change.title": "Un nouveau jeton ou mot de passe",
+ "sync.change.button": "L'utiliser partout",
+ "sync.change.token.hint": "GitHub : un nouveau jeton pour le même dépôt. Chaque appareil y passe tout seul à la prochaine synchronisation – tant que l'ancien fonctionne encore.",
+ "sync.change.password.hint": "WebDAV : le nouveau mot de passe pour la même adresse."
 }

@@ -88,5 +88,11 @@
  "sync.library.forget": "Take out of the library",
  "sync.library.forget.sure": "Take it out of the library? It stays on the devices that have it.",
  "sync.library.none": "Skills you install on any of your devices come here, so you can put them on the others.",
- "sync.err.notInLibrary": "That skill is not in the library."
+ "sync.err.notInLibrary": "That skill is not in the library.",
+ "sync.expires": "Token runs out",
+ "sync.expires.soon": "The token runs out soon: make a new one and paste it below while this one still works – every device takes it by itself.",
+ "sync.change.title": "A new token or password",
+ "sync.change.button": "Use it everywhere",
+ "sync.change.token.hint": "GitHub: a new token for the same repository. Every device switches to it by itself the next time it syncs – while the old one still works.",
+ "sync.change.password.hint": "WebDAV: the new password for the same address."
 }

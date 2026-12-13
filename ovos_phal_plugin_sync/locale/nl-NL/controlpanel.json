@@ -88,5 +88,11 @@
  "sync.library.forget": "Uit de bibliotheek halen",
  "sync.library.forget.sure": "Uit de bibliotheek halen? Hij blijft op de apparaten die hem hebben.",
  "sync.library.none": "Skills die je op een van je apparaten installeert komen hier, zodat je ze op de andere kunt zetten.",
- "sync.err.notInLibrary": "Die skill staat niet in de bibliotheek."
+ "sync.err.notInLibrary": "Die skill staat niet in de bibliotheek.",
+ "sync.expires": "Token verloopt",
+ "sync.expires.soon": "Het token verloopt binnenkort: maak een nieuw en plak het hieronder zolang het oude nog werkt – elk apparaat neemt het vanzelf over.",
+ "sync.change.title": "Een nieuw token of wachtwoord",
+ "sync.change.button": "Overal gebruiken",
+ "sync.change.token.hint": "GitHub: een nieuw token voor dezelfde repository. Elk apparaat stapt er de volgende keer dat het synchroniseert vanzelf op over – zolang het oude nog werkt.",
+ "sync.change.password.hint": "WebDAV: het nieuwe wachtwoord voor hetzelfde adres."
 }

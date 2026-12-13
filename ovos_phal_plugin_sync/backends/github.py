@@ -35,6 +35,7 @@ class GitHubBackend(Backend):
                         "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
         self.shas = {}
+        self.expires = None             # when the token runs out, once GitHub has said
 
     def _url(self, name=""):
         path = self.dir + ("/" + name if name else "")
@@ -42,9 +43,19 @@ class GitHubBackend(Backend):
 
     def _call(self, method, url, **kw):
         try:
-            return requests.request(method, url, headers=self.headers, timeout=TIMEOUT, **kw)
+            r = requests.request(method, url, headers=self.headers, timeout=TIMEOUT, **kw)
         except requests.RequestException as e:
             raise BackendError(str(e)) from e
+        # GitHub says on every answer when a fine-grained token runs out
+        # ("2027-01-12 10:00:00 +0100"): kept, so the devices can warn (#1)
+        when = (getattr(r, "headers", None) or {}).get("github-authentication-token-expiration")
+        if when:
+            try:
+                from datetime import datetime
+                self.expires = datetime.strptime(when.replace(" UTC", " +0000"), "%Y-%m-%d %H:%M:%S %z").timestamp()
+            except ValueError:
+                pass
+        return r
 
     def list(self):
         r = self._call("GET", self._url())

@@ -36,6 +36,15 @@
      "when": "last"
     },
     {
+     "label": "sync.expires",
+     "value": "{expires:time}",
+     "when": "expires"
+    },
+    {
+     "text": "sync.expires.soon",
+     "when": "expires_soon"
+    },
+    {
      "label": "sync.problem",
      "value": "{detail}",
      "when": "problem"
@@ -343,6 +352,30 @@
     "config": "PHAL.ovos-PHAL-plugin-sync",
     "reload": "ovos.sync.reload"
    },
+   "advanced": true
+  },
+  {
+   "type": "form",
+   "heading": "sync.change.title",
+   "fields": [
+    {
+     "name": "token",
+     "label": "sync.field.token",
+     "type": "password",
+     "hint": "sync.change.token.hint"
+    },
+    {
+     "name": "password",
+     "label": "sync.field.password",
+     "type": "password",
+     "hint": "sync.change.password.hint"
+    }
+   ],
+   "save": {
+    "send": "ovos.sync.storage",
+    "label": "sync.change.button"
+   },
+   "show": "joined",
    "advanced": true
   }
  ]
