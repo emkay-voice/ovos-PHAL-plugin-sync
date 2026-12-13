@@ -88,5 +88,11 @@
  "sync.library.forget": "Tag ud af biblioteket",
  "sync.library.forget.sure": "Tag den ud af biblioteket? Den bliver på de enheder, der har den.",
  "sync.library.none": "Skills, du installerer på en af dine enheder, kommer her, så du kan sætte dem på de andre.",
- "sync.err.notInLibrary": "Den skill er ikke i biblioteket."
+ "sync.err.notInLibrary": "Den skill er ikke i biblioteket.",
+ "sync.expires": "Token udløber",
+ "sync.expires.soon": "Token'et udløber snart: lav et nyt, og sæt det ind herunder, mens det gamle stadig virker – alle enheder tager det selv.",
+ "sync.change.title": "Et nyt token eller kodeord",
+ "sync.change.button": "Brug det overalt",
+ "sync.change.token.hint": "GitHub: et nyt token til samme repository. Alle enheder skifter selv til det næste gang, de synkroniserer – mens det gamle stadig virker.",
+ "sync.change.password.hint": "WebDAV: det nye kodeord til samme adresse."
 }

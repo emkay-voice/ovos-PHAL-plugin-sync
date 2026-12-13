@@ -88,5 +88,11 @@
  "sync.library.forget": "Quitar da biblioteca",
  "sync.library.forget.sure": "Quitala da biblioteca? Queda nos dispositivos que a teñen.",
  "sync.library.none": "As skills que instales en calquera dos teus dispositivos chegan aquí, para que as poidas poñer nos outros.",
- "sync.err.notInLibrary": "Esa skill non está na biblioteca."
+ "sync.err.notInLibrary": "Esa skill non está na biblioteca.",
+ "sync.expires": "O token caduca",
+ "sync.expires.soon": "O token caduca pronto: crea un novo e pégao abaixo mentres o antigo aínda funcione – cada dispositivo tómao só.",
+ "sync.change.title": "Un token ou contrasinal novos",
+ "sync.change.button": "Usalo en todas partes",
+ "sync.change.token.hint": "GitHub: un token novo para o mesmo repositorio. Cada dispositivo cambia só a el a próxima vez que sincronice – mentres o antigo aínda funcione.",
+ "sync.change.password.hint": "WebDAV: o contrasinal novo para o mesmo enderezo."
 }

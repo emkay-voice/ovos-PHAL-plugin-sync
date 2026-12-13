@@ -80,6 +80,8 @@ DEFAULTS = {"interval": 60, "share_settings": True, "share_config": True, "follo
 #: orders older than this are not carried out any more (a device that was
 #: away for a month should not start installing what was asked back then)
 ORDER_DAYS = 14
+#: warn this long before the storage's token runs out (#1)
+EXPIRES_SOON = 21 * 86400
 
 # A skill that isn't on PyPI comes with its order and its library entry
 # (emkay-voice/ovos-PHAL-plugin-sync#2): a GitHub address, which OVOS' pip
@@ -132,6 +134,7 @@ class SyncPlugin(PHALPlugin):
         self._timer = None
         self._timer_lock = threading.Lock()
         self.last_sync = 0
+        self.expires = None                    # when the storage's token runs out, if it says
         self.problem = ""                      # a key of the page's words, or ""
         self.problem_detail = ""
         self._settings_dir = settings_dir
@@ -161,7 +164,7 @@ class SyncPlugin(PHALPlugin):
                          ("ovos.sync.event", self.handle_event), ("ovos.sync.events", self.handle_events),
                          ("ovos.sync.set", self.handle_set), ("ovos.sync.get", self.handle_get),
                          ("ovos.sync.install", self.handle_install), ("ovos.sync.forget", self.handle_forget),
-                         ("ovos.sync.remove", self.handle_remove)]
+                         ("ovos.sync.remove", self.handle_remove), ("ovos.sync.storage", self.handle_storage)]
         for topic, handler in self.handlers:
             self.bus.on(topic, handler)
 
@@ -418,6 +421,8 @@ class SyncPlugin(PHALPlugin):
                     if isinstance(data, dict) and data.get("device") and data.get("device") != self.me:
                         self.others[name] = {"tag": tag, "data": data}
                 self._save("others.json", self.others)
+                self.expires = getattr(backend, "expires", None)
+                self._take_newer_storage()
                 if self._own_file() not in files:
                     self.journal.dirty = True        # new here, or the storage was emptied
                 self._remerge()
@@ -472,6 +477,60 @@ class SyncPlugin(PHALPlugin):
             self.scan(record=own_settings)
             self._save("journal.json", self.journal.data)
             self._remerge()
+
+    # -- a new token or password, in one place (#1) ------------------------
+
+    def _take_newer_storage(self):
+        """A member changed the storage's token or password while the old one
+        still worked: its sealed file says so ({"t", "st"} under "storage").
+        Take the newest that is newer than ours - once it is checked to work -
+        and say it on in our own file, so a device that reads only ours gets it
+        too. Nothing to join again, and the key stays the same."""
+        mine = self.state.get("storage_t", 0)
+        newest = None
+        for other in self.others.values():
+            entry = (other.get("data") or {}).get("storage")
+            if isinstance(entry, dict) and entry.get("t", 0) > mine and isinstance(entry.get("st"), dict) \
+                    and (newest is None or entry["t"] > newest["t"]):
+                newest = entry
+        if newest is None or newest["st"] == self.state["storage"]:
+            return
+        try:
+            make_backend(newest["st"], crypto.group_id(self.state["secret"])).list()
+        except BackendError as e:
+            LOG.warning(f"{NAME}: a new token for the storage doesn't work here: {e}")
+            return
+        self._use_storage(newest["st"], newest["t"])
+        LOG.info(f"{NAME}: the storage's token was changed on another device: using it")
+
+    def _use_storage(self, storage, when):
+        self.state["storage"] = storage
+        self.state["storage_t"] = when
+        self.journal.data["storage"] = {"t": when, "st": storage}
+        self.journal.dirty = True
+        self._save("state.json", self.state)
+
+    def handle_storage(self, message):
+        """A new token (GitHub) or password (WebDAV) for the same storage,
+        pasted on one device while the old one still works: checked, used
+        here, and handed to the others in this device's sealed file."""
+        if not self.joined:
+            return self._answer(message, {"error": "sync.err.alone"})
+        current = dict(self.state["storage"])
+        cls = known_backends().get(current.get("type", ""))
+        secrets = getattr(cls, "SECRET", ()) if cls else ()
+        new = {k: str(message.data.get(k) or "").strip() for k in secrets if str(message.data.get(k) or "").strip()}
+        if not new:
+            return self._answer(message, {"error": "sync.err.storage", "detail": "nothing new"})
+        storage = {**current, **new}
+        try:
+            make_backend(storage, crypto.group_id(self.state["secret"])).list()
+        except BackendError as e:
+            return self._answer(message, {"error": "sync.err.storage", "detail": str(e)[:300]})
+        with self.lock:
+            self._use_storage(storage, time.time())
+        self._now()
+        self._answer(message, self.status())
 
     def _answer(self, message, data):
         self.bus.emit(message.response(data))
@@ -602,7 +661,10 @@ class SyncPlugin(PHALPlugin):
                 # this device has not written yet: it is in step with itself
                 d["seen"] = self.last_sync or time.time()
         devices.sort(key=lambda d: (not d["me"], d["name"].lower()))
+        expires = getattr(self, "expires", None)
+        soon = bool(expires and expires - time.time() < EXPIRES_SOON)
         return {"joined": self.joined, "alone": not self.joined, "state": state, "name": self.state["name"],
+                "expires": expires, "expires_soon": soon,
                 "device": self.me, "storage": storage, "last": self.last_sync, "problem": self.problem,
                 "detail": self.problem_detail, "devices": devices, "others": len(devices) - 1,
                 "spaces": journal.namespaces(self.view), "library": self.library()}

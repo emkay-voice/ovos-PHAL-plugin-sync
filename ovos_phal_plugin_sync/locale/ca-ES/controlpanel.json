@@ -88,5 +88,11 @@
  "sync.library.forget": "Treu de la biblioteca",
  "sync.library.forget.sure": "Treure-la de la biblioteca? Es queda als dispositius que la tenen.",
  "sync.library.none": "Les skills que instal·lis en qualsevol dels teus dispositius vénen aquí, perquè les puguis posar als altres.",
- "sync.err.notInLibrary": "Aquesta skill no és a la biblioteca."
+ "sync.err.notInLibrary": "Aquesta skill no és a la biblioteca.",
+ "sync.expires": "El testimoni caduca",
+ "sync.expires.soon": "El testimoni caduca aviat: crea'n un de nou i enganxa'l a sota mentre l'antic encara funcioni – cada dispositiu el pren tot sol.",
+ "sync.change.title": "Un testimoni o contrasenya nous",
+ "sync.change.button": "Fes-lo servir a tot arreu",
+ "sync.change.token.hint": "GitHub: un testimoni nou per al mateix repositori. Cada dispositiu s'hi canvia tot sol la propera vegada que sincronitzi – mentre l'antic encara funcioni.",
+ "sync.change.password.hint": "WebDAV: la contrasenya nova per a la mateixa adreça."
 }

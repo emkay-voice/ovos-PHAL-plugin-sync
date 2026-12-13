@@ -12,7 +12,8 @@ PKG = Path(__file__).resolve().parents[1] / "ovos_phal_plugin_sync"
 TEXT = (PKG / "controlpanel.json").read_text(encoding="utf-8")
 PAGE = json.loads(TEXT)
 MESSAGES = {"ovos.sync.status", "ovos.sync.now", "ovos.sync.leave", "ovos.sync.rename", "ovos.sync.pair",
-            "ovos.sync.code", "ovos.sync.form", "ovos.sync.install", "ovos.sync.forget", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload", "ovos.sync.remove"}
+            "ovos.sync.code", "ovos.sync.form", "ovos.sync.install", "ovos.sync.forget", "ovos.sync.join", "ovos.sync.setup", "ovos.sync.reload", "ovos.sync.remove",
+            "ovos.sync.storage"}
 
 
 def test_own_messages_and_an_icon():
@@ -64,7 +65,7 @@ def test_the_panel_reads_it():
     described = pytest.importorskip("ovos_webui.described")
     page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
     assert [b["type"] for b in page["blocks"]] == ["text", "status", "list", "list", "qr", "form", "form", "actions", "text", "text",
-                                                   "text", "list", "form"]
+                                                   "text", "list", "form", "form"]
 
 
 def test_the_simple_part_on_top(make):

@@ -55,6 +55,21 @@ the page, only as a QR code or a file you ask for.
 Who starts the group brings their settings; a device that joins takes the
 group's, and keeps its own events.
 
+## When the token runs out
+
+GitHub says when a token runs out, and the page shows it – a few weeks before,
+it says so. Make a new token for the same repository and paste it under
+**A new token or password** (Advanced) on any one device, while the old one
+still works: it is checked, used there, and handed to the others inside that
+device's sealed file. Each device that syncs in time switches by itself;
+nothing is joined again and the key stays the same. The same goes for a new
+WebDAV password. A device that missed the window can't read anything new and
+needs the code again.
+
+Not yet: locking out a lost device (a new key as well as a new token) – a
+lost phone still has both, so that needs a key per device to hand the new
+one over (#1).
+
 ## What is shared
 
 | | | |

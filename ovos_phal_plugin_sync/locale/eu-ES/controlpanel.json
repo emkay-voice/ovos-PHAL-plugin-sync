@@ -88,5 +88,11 @@
  "sync.library.forget": "Kendu liburutegitik",
  "sync.library.forget.sure": "Liburutegitik kendu? Dauzkaten gailuetan geratzen da.",
  "sync.library.none": "Zure gailuetako batean instalatzen dituzun skillak hona etortzen dira, besteetan jar ditzazun.",
- "sync.err.notInLibrary": "Skill hori ez dago liburutegian."
+ "sync.err.notInLibrary": "Skill hori ez dago liburutegian.",
+ "sync.expires": "Tokena iraungitzen da",
+ "sync.expires.soon": "Tokena laster iraungiko da: sortu berri bat eta itsatsi behean zaharrak oraindik funtzionatzen duen bitartean – gailu bakoitzak berak hartzen du.",
+ "sync.change.title": "Token edo pasahitz berri bat",
+ "sync.change.button": "Erabili nonahi",
+ "sync.change.token.hint": "GitHub: token berri bat biltegi berarentzat. Gailu bakoitza berez aldatzen da hurrengo sinkronizazioan – zaharrak oraindik funtzionatzen duen bitartean.",
+ "sync.change.password.hint": "WebDAV: pasahitz berria helbide berarentzat."
 }
