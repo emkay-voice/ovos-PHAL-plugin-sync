@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-PHAL-plugin-sync"
-version = "0.1.4"
+version = "0.1.5"
 description = "OpenVoiceOS PHAL plugin: several devices that are one assistant - settings, skills and skills' memory shared through a storage you choose, sealed with a secret only your devices know"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -27,7 +27,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "ovos-control-panel>=0.0.1a110"]
 
 [project.urls]
 Homepage = "https://github.com/emkay-voice/ovos-PHAL-plugin-sync"

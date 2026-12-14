@@ -371,6 +371,7 @@
      "hint": "sync.change.password.hint"
     }
    ],
+   "query": "ovos.sync.form",
    "save": {
     "send": "ovos.sync.storage",
     "label": "sync.change.button"
