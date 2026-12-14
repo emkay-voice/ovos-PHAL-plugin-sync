@@ -25,6 +25,9 @@ jobs:
       - name: Tests
         run: |
           pip install -q -e ".[test]"
+          # the control panel reads the page in test_panel_page.py; it and its
+          # OVOS dependencies are on the alpha channel, as Emkay runs them
+          pip install -q --pre "ovos-control-panel>=0.0.1a110"
           pytest -q tests
       - name: Build
         run: |

@@ -78,3 +78,12 @@ def test_the_simple_part_on_top(make):
 def test_a_device_that_never_wrote_is_not_from_1970(make):
     d = make("d")
     assert ask(d, "ovos.sync.status")["devices"][0]["seen"] > 1_700_000_000
+
+
+def test_the_panel_takes_the_page():
+    """ovos-control-panel reads the page with its own checker, and leaves out a
+    page it refuses – /sync is then Not Found (a form with "show" and no
+    "query" did that in 0.1.4). Checked here with the panel's own reader."""
+    described = pytest.importorskip("ovos_webui.described")
+    page, _ = described.check(PAGE, "ovos-PHAL-plugin-sync")
+    assert len(page["blocks"]) == len(PAGE["blocks"])
