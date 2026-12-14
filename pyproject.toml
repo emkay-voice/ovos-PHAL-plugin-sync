@@ -27,7 +27,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest", "ovos-control-panel>=0.0.1a110"]
+test = ["pytest"]
 
 [project.urls]
 Homepage = "https://github.com/emkay-voice/ovos-PHAL-plugin-sync"
