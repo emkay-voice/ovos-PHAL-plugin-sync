@@ -1,0 +1,55 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+about: ovos.sync.changed and the events skills share are named by the skills' own namespaces (ns); sync passes them
+  on as they were sent (ovos.sync.event).
+emits:
+  ovos.pip.install:
+    when: install or uninstall what this device was told to, once each
+    data: '{packages}'
+  ovos.pip.uninstall:
+    when: install or uninstall what this device was told to, once each
+    data: '{packages}'
+  ovos.sync.changed:
+    when: 'look at the storage once: read what is new from the others, take it in, and write this device''s own
+      file if it has something new'
+    data: '{ns}'
+listens:
+  ovos.sync.code:
+    does: answers with the code of the group, for the control panel
+  ovos.sync.event:
+    does: shares an event with the user's other devices (ns, kind)
+  ovos.sync.events:
+    does: answers with the events shared since a time (ns, kind, since)
+  ovos.sync.forget:
+    does: take a skill out of the library (it stays where it is installed)
+  ovos.sync.form:
+    does: 'what the start and join forms show: this device''s name, and the storage in use without its password
+      or token'
+  ovos.sync.get:
+    does: answers with a value kept here or synced from another device (ns, key)
+  ovos.sync.install:
+    does: install a skill of the person's library on this device
+  ovos.sync.join:
+    does: joins My Emkay with a code
+  ovos.sync.leave:
+    does: leaves My Emkay – this device stops syncing
+  ovos.sync.now:
+    does: sync now, and answer when it is done (the voice says how it went)
+  ovos.sync.pair:
+    does: answers with a code another device joins with (shown as a QR)
+  ovos.sync.reload:
+    does: reads its configuration again and syncs soon
+  ovos.sync.remove:
+    does: take a device off the list
+  ovos.sync.rename:
+    does: gives this device the name the others see
+  ovos.sync.set:
+    does: keeps a value for a skill or plugin (ns, key) and shares it with the user's other devices
+  ovos.sync.setup:
+    does: starts My Emkay on this device, with its storage (a private GitHub repo …)
+  ovos.sync.status:
+    does: answers with the group, the devices and when they last synced
+  ovos.sync.storage:
+    does: 'A new token (GitHub) or password (WebDAV) for the same storage, pasted on one device while the old one
+      still works: checked, used here, and handed to the others in this device''s sealed file'
